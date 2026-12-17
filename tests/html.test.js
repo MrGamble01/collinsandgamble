@@ -252,9 +252,9 @@ test("decorative arrows are hidden and a citation stays inside its quote", () =>
 
 test("forms declare an allowed inbox and keep browser checks in script", () => {
   const expected = {
-    "contact.html": ["hello@collinsandgamble.com", "contact"],
-    "apply.html": ["apply@collinsandgamble.com", "apply"],
-    "brands.html": ["hello@collinsandgamble.com", "brand"],
+    "contact.html": ["hello@collinsgamble.com", "contact"],
+    "apply.html": ["apply@collinsgamble.com", "apply"],
+    "brands.html": ["hello@collinsgamble.com", "brand"],
   };
   for (const [name, [inbox, kind]] of Object.entries(expected)) {
     const page = doc(path.join(root, name));

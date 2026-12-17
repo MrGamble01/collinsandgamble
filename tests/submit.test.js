@@ -38,7 +38,7 @@ test("rejects anything other than POST", async () => {
 });
 
 const contact = (fields, extra = {}) => ({
-  to: "hello@collinsandgamble.com",
+  to: "hello@collinsgamble.com",
   form: "contact",
   fields: { name: "Ada", email: "ada@example.com", side: "other", message: "Hello", ...fields },
   ...extra,
@@ -91,7 +91,7 @@ test("swallows a filled honeypot without calling Resend", async () => {
   let called = false;
   globalThis.fetch = async () => { called = true; return new Response("{}", { status: 200 }); };
   const res = await post({
-    to: "hello@collinsandgamble.com",
+    to: "hello@collinsgamble.com",
     fields: { message: "Hello" },
     honeypot: "https://spam.example",
   });
@@ -103,7 +103,7 @@ test("swallows a filled honeypot without calling Resend", async () => {
 test("refuses an empty note", async () => {
   process.env.RESEND_API_KEY = "test-key";
   const res = await post({
-    to: "apply@collinsandgamble.com",
+    to: "apply@collinsgamble.com",
     form: "apply",
     fields: { name: "   ", email: "", storefront: "" },
   });
@@ -120,7 +120,7 @@ test("sends a roster application with a checked reply-to", async () => {
     return new Response("{}", { status: 200 });
   };
   const res = await post({
-    to: "apply@collinsandgamble.com",
+    to: "apply@collinsgamble.com",
     form: "apply",
     subjectPrefix: "Ignore this prefix",
     fields: {
@@ -134,7 +134,7 @@ test("sends a roster application with a checked reply-to", async () => {
   assert.equal(res.statusCode, 200);
   assert.equal(sent.url, "https://api.resend.com/emails");
   assert.equal(sent.auth, "Bearer test-key");
-  assert.equal(sent.body.to[0], "apply@collinsandgamble.com");
+  assert.equal(sent.body.to[0], "apply@collinsgamble.com");
   assert.equal(sent.body.reply_to, "ada@example.com");
   assert.equal(sent.body.subject, "Roster application — Ada Lovelace");
   assert.match(sent.body.text, /I film on Tuesdays/);
