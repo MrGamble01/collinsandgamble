@@ -3,7 +3,7 @@
 //
 // Required env vars (set in Vercel project settings):
 //   RESEND_API_KEY     — from resend.com/api-keys
-//   FORM_FROM_EMAIL    — verified sender, e.g. "Forms <forms@collinsandgamble.com>"
+//   FORM_FROM_EMAIL    — verified sender, e.g. "Forms <forms@collinsgamble.com>"
 //                         until the domain is verified on Resend, the API
 //                         will reject sends. For first-pass testing, set
 //                         this to "onboarding@resend.dev" — Resend only

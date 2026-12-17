@@ -42,7 +42,7 @@ Sitemap: https://www.collinsgamble.com/sitemap.xml
 
 JSON-LD uses `https://schema.org`. The homepage publishes:
 
-- `Organization` — name, www URL, logo, and the public inquiry email
+- `Organization` — name, www URL, logo, the public inquiry email, and the Instagram, Facebook, and LinkedIn company pages
 - `ProfessionalService` — the same agency, with no founder and no employees
 - `WebSite` — a search action whose target is `https://www.collinsgamble.com/search?q={search_term_string}`
 

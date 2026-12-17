@@ -6,7 +6,7 @@ const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/;
 
 const FORMS = {
   contact: {
-    inbox: "hello@collinsandgamble.com",
+    inbox: "hello@collinsgamble.com",
     required: ["name", "email", "side"],
     urls: ["link"],
     multiline: ["message"],
@@ -26,7 +26,7 @@ const FORMS = {
     },
   },
   apply: {
-    inbox: "apply@collinsandgamble.com",
+    inbox: "apply@collinsgamble.com",
     required: ["name", "email", "storefront"],
     urls: ["storefront"],
     multiline: ["why", "other"],
@@ -49,7 +49,7 @@ const FORMS = {
     },
   },
   brand: {
-    inbox: "hello@collinsandgamble.com",
+    inbox: "hello@collinsgamble.com",
     required: ["company", "name", "email", "listing"],
     urls: ["listing"],
     multiline: ["success", "other"],

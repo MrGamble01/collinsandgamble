@@ -533,8 +533,8 @@
     },
     {
       "id": "action-email",
-      "title": "Email hello@collinsandgamble.com",
-      "url": "mailto:hello@collinsandgamble.com",
+      "title": "Email hello@collinsgamble.com",
+      "url": "mailto:hello@collinsgamble.com",
       "kind": "action",
       "lead": "Quick action \u2014 open your email client to the general inbox.",
       "description": "Write to the general inbox. Read by a person.",

@@ -53,9 +53,9 @@ There is nothing to compile. Pushing the branch connected to the Vercel project 
 Set these in the Vercel project, not in the repo:
 
 - `RESEND_API_KEY` — Resend API key for form mail
-- `FORM_FROM_EMAIL` — a verified sender, for example `Forms <forms@collinsandgamble.com>`
+- `FORM_FROM_EMAIL` — a verified sender, for example `Forms <forms@collinsgamble.com>`
 
-`/contact`, `/apply`, and `/brands` post to `api/submit.js`. Creator applications go to `apply@collinsandgamble.com`. Other notes go to `hello@collinsandgamble.com`. If `RESEND_API_KEY` is missing, the API returns 503 and the page falls back to a `mailto:` link. Leave `novalidate` on those forms: the script adds `https://` to bare URLs, then calls `reportValidity()`.
+`/contact`, `/apply`, and `/brands` post to `api/submit.js`. Creator applications go to `apply@collinsgamble.com`. Other notes go to `hello@collinsgamble.com`. If `RESEND_API_KEY` is missing, the API returns 503 and the page falls back to a `mailto:` link. Leave `novalidate` on those forms: the script adds `https://` to bare URLs, then calls `reportValidity()`.
 
 ## Structure
 

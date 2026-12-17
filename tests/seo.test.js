@@ -7,6 +7,16 @@ import { parse } from "node-html-parser";
 const root = path.resolve(import.meta.dirname, "..");
 const ORIGIN = "https://www.collinsgamble.com";
 const IMAGE = `${ORIGIN}/assets/img/og.jpg`;
+const COMPANY_PROFILES = [
+  "https://www.instagram.com/collinsandgamble/",
+  "https://www.facebook.com/collinsandgamble",
+  "https://www.linkedin.com/company/collinsandgamble",
+];
+const PROFILE_LABELS = {
+  "https://www.instagram.com/collinsandgamble/": "Collins & Gamble on Instagram (opens in a new tab)",
+  "https://www.facebook.com/collinsandgamble": "Collins & Gamble on Facebook (opens in a new tab)",
+  "https://www.linkedin.com/company/collinsandgamble": "Collins & Gamble on LinkedIn (opens in a new tab)",
+};
 
 function htmlFiles(dir = root, out = []) {
   for (const name of fs.readdirSync(dir)) {
@@ -62,13 +72,15 @@ test("the homepage publishes Organization data and the sitemap matches robots", 
   assert.equal(org.name, "Collins & Gamble");
   assert.equal(org.url, `${ORIGIN}/`);
   assert.equal(org.logo, `${ORIGIN}/assets/img/icon-512.png`);
-  assert.equal(org.contactPoint[0].email, "hello@collinsandgamble.com");
+  assert.equal(org.contactPoint[0].email, "hello@collinsgamble.com");
+  assert.deepEqual(org.sameAs, COMPANY_PROFILES);
   const practice = blocks.find((block) => block["@type"] === "ProfessionalService");
   assert.ok(practice, "ProfessionalService JSON-LD");
   assert.equal(practice.name, "Collins & Gamble");
   assert.equal(practice.url, `${ORIGIN}/`);
   assert.equal(practice.logo, `${ORIGIN}/assets/img/icon-512.png`);
-  assert.equal(practice.email, "hello@collinsandgamble.com");
+  assert.equal(practice.email, "hello@collinsgamble.com");
+  assert.deepEqual(practice.sameAs, COMPANY_PROFILES);
   assert.equal(practice.founder, undefined);
   assert.equal(practice.employee, undefined);
 
@@ -230,5 +242,57 @@ test("structured data stays on the www host and describes the agency, not a pers
         }
       });
     }
+  }
+});
+
+function retiredDomain() {
+  return ["collins", "and", "gamble.com"].join("");
+}
+
+function assertCompanyLink(link, href, where) {
+  assert.ok(link, `${where} missing ${href}`);
+  assert.equal(link.getAttribute("target"), "_blank", `${where} ${href}`);
+  assert.equal(link.getAttribute("rel"), "noopener noreferrer", `${where} ${href}`);
+  assert.equal(link.getAttribute("aria-label"), PROFILE_LABELS[href], `${where} ${href}`);
+}
+
+test("the retired domain is absent and company profiles are linked", () => {
+  const retired = retiredDomain();
+  const hits = [];
+  for (const rel of fs.readdirSync(root, { recursive: true, encoding: "utf8" })) {
+    const relPath = String(rel);
+    if (relPath === "node_modules" || relPath.startsWith(`node_modules${path.sep}`) || relPath === ".git" || relPath.startsWith(`.git${path.sep}`)) continue;
+    const full = path.join(root, relPath);
+    if (!fs.statSync(full).isFile()) continue;
+    if (fs.readFileSync(full).includes(retired)) hits.push(relPath.split(path.sep).join("/"));
+  }
+  assert.deepEqual(hits, []);
+
+  for (const file of htmlFiles()) {
+    const where = path.relative(root, file);
+    const page = parse(fs.readFileSync(file, "utf8"));
+    const connect = page.querySelector('nav[aria-labelledby="footer-connect"]');
+    for (const href of COMPANY_PROFILES) {
+      const link = [...connect.querySelectorAll("a")].find((node) => node.getAttribute("href") === href);
+      assertCompanyLink(link, href, where);
+    }
+    const email = [...connect.querySelectorAll("a")].find((node) => node.getAttribute("href")?.startsWith("mailto:"));
+    assert.equal(email?.getAttribute("href"), "mailto:hello@collinsgamble.com", where);
+  }
+
+  const contactLabels = {
+    "https://www.instagram.com/collinsandgamble/": "Collins & Gamble on Instagram: instagram.com/collinsandgamble (opens in a new tab)",
+    "https://www.facebook.com/collinsandgamble": "Collins & Gamble on Facebook: facebook.com/collinsandgamble (opens in a new tab)",
+    "https://www.linkedin.com/company/collinsandgamble": "Collins & Gamble on LinkedIn: linkedin.com/company/collinsandgamble (opens in a new tab)",
+  };
+  const contact = parse(fs.readFileSync(path.join(root, "contact.html"), "utf8"));
+  const aside = contact.querySelector("aside.contact-info");
+  for (const href of COMPANY_PROFILES) {
+    const link = [...aside.querySelectorAll("a")].find((node) => node.getAttribute("href") === href);
+    assert.ok(link, `contact.html missing ${href}`);
+    assert.equal(link.getAttribute("target"), "_blank", href);
+    assert.equal(link.getAttribute("rel"), "noopener noreferrer", href);
+    assert.equal(link.getAttribute("aria-label"), contactLabels[href], href);
+    assert.ok(link.getAttribute("aria-label").includes(link.text.replace(/\s+/g, "")), href);
   }
 });

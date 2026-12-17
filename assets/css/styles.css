@@ -1013,7 +1013,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 }
 .contact-info dd { margin: 0; font-size: 1.1rem; color: var(--text); }
 /* The phone tap-target rule makes every link inline-flex, so a long
-   unbreakable URL (the LinkedIn address) widens the page on a 320px phone. */
+   unbreakable social URL widens the page on a 320px phone. */
 .contact-info dd a {
   display: block;
   max-width: 100%;

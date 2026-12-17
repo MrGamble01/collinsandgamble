@@ -85,7 +85,7 @@
     || document.querySelector("form[data-contact]");
   if (form) {
     const status = form.querySelector("[data-status]");
-    const inbox = form.dataset.inbox || "hello@collinsandgamble.com";
+    const inbox = form.dataset.inbox || "hello@collinsgamble.com";
     const formKind = form.dataset.form || "";
     const defaultSubject = form.dataset.subject || "Inquiry";
     const showStatus = (message, state) => {
