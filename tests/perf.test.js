@@ -56,3 +56,11 @@ test("the search index is not preloaded on every page", () => {
   const palette = fs.readFileSync(path.join(root, "assets/js/palette.js"), "utf8");
   assert.equal(palette.includes("setTimeout(loadIndex"), false);
 });
+
+test("the stylesheet keeps focus, press, figures, and reduced motion", () => {
+  const css = fs.readFileSync(path.join(root, "assets/css/styles.css"), "utf8");
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /scale\(0\.98\)/);
+  assert.match(css, /font-variant-numeric:\s*tabular-nums/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});

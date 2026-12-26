@@ -212,7 +212,7 @@
     state.query = q;
     updateUrl(q);
     render();
-    input.focus();
+    input.focus({ preventScroll: true });
   }
 
   // ----- Init -----------------------------------------------------------
@@ -244,10 +244,12 @@
     render();
     // Focus the input on landing if we don't have an initial query (so the
     // user can just start typing). Skip if URL had a query so the page can
-    // be linked-to without ambushing the user's scroll position.
+    // be linked-to without ambushing the user's scroll position. Focus uses
+    // preventScroll so a short desktop viewport does not hide the heading.
     if (!initial) {
-      // Use a small delay so reveal animations don't fight us
-      setTimeout(() => input.focus(), 350);
+      // Use a small delay so reveal animations don't fight us.
+      // preventScroll keeps the heading in view under the sticky header.
+      setTimeout(() => input.focus({ preventScroll: true }), 350);
     }
   }
 

@@ -173,7 +173,8 @@ h3 { font-size: clamp(1.35rem, 2.15vw, 1.85rem); line-height: 1.22; letter-spaci
   z-index: 1000;
   border-radius: var(--radius);
 }
-.skip-link:focus { left: 1rem; top: 1rem; }
+.skip-link:focus,
+.skip-link:focus-visible { left: 1rem; top: 1rem; }
 /* Focus lands here from the skip link. Not in the tab order, so no page-sized ring. */
 main[tabindex="-1"]:focus { outline: none; }
 
@@ -256,7 +257,7 @@ main[tabindex="-1"]:focus { outline: none; }
   font-size: 0.9rem;
   letter-spacing: 0.01em;
   font-weight: 600;
-  transition: background 200ms ease, transform 200ms ease, color 200ms ease;
+  transition: background 200ms ease, transform 180ms ease, color 200ms ease;
 }
 .nav-links a.nav-cta:hover {
   background: var(--accent-hot);
@@ -266,7 +267,7 @@ main[tabindex="-1"]:focus { outline: none; }
 .nav-links a.nav-cta:active {
   background: #d4892a;
   color: var(--ink);
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 .nav-toggle {
@@ -278,7 +279,9 @@ main[tabindex="-1"]:focus { outline: none; }
   width: 44px;
   height: 44px;
   cursor: pointer;
+  transition: transform 180ms ease, color 180ms ease;
 }
+.nav-toggle:active { transform: scale(0.98); }
 .nav-toggle svg { margin-inline: auto; }
 
 @media (max-width: 820px) {
@@ -324,32 +327,33 @@ main[tabindex="-1"]:focus { outline: none; }
   font-weight: 600;
   border: 1.5px solid transparent;
   cursor: pointer;
-  transition: transform 220ms ease, background 220ms ease, color 220ms ease, border-color 220ms ease;
+  transition: transform 180ms ease, background 200ms ease, color 200ms ease, border-color 200ms ease;
   font-family: var(--sans);
 }
 .btn-primary { background: var(--accent); color: var(--ink); }
 .btn-primary:hover { background: var(--accent-hot); color: var(--ink); transform: translateY(-1px); }
-.btn-primary:active { background: #d4892a; color: var(--ink); transform: translateY(1px); }
+.btn-primary:active { background: #d4892a; color: var(--ink); transform: scale(0.98); }
 .btn-ghost { background: transparent; color: var(--text); border-color: var(--control-line); }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-.btn-ghost:active { border-color: var(--text); color: var(--text); transform: translateY(1px); }
+.btn-ghost:active { border-color: var(--text); color: var(--text); transform: scale(0.98); }
 
 .arrow { width: 18px; height: 18px; transition: transform 240ms ease; }
 .btn:hover .arrow { transform: translateX(4px); }
 
 /* Visible focus */
 a:focus-visible, button:focus-visible, summary:focus-visible,
-.btn:focus-visible, .nav-toggle:focus-visible {
+.btn:focus-visible, .nav-toggle:focus-visible, .check-pill:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: var(--radius);
 }
 .field input:focus-visible,
 .field select:focus-visible,
-.field textarea:focus-visible {
-  outline: none;
+.field textarea:focus-visible,
+.search-form input[type="search"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
   border-bottom-color: var(--accent);
-  box-shadow: 0 1px 0 0 var(--accent);
 }
 
 /* HERO — full dark, massive type, ambient glow */
@@ -1468,9 +1472,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   font-size: 0.9rem;
   color: var(--text-mute);
   cursor: pointer;
-  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease, transform 180ms ease;
   user-select: none;
 }
+.check-pill:active { transform: scale(0.98); }
 .check-pill input {
   position: absolute;
   width: 1px;
@@ -1597,6 +1602,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   transform: translateY(-2px);
   border-color: var(--accent-hot);
 }
+.book-card:active { transform: scale(0.98); }
 .book-card-icon {
   display: inline-flex;
   align-items: center;
@@ -1721,8 +1727,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   font-family: var(--sans);
   font-size: 0.86rem;
   cursor: pointer;
-  transition: border-color 200ms ease, background 200ms ease, color 200ms ease;
+  transition: border-color 200ms ease, background 200ms ease, color 200ms ease, transform 180ms ease;
 }
+.nav-search:active { transform: scale(0.98); }
 .nav-search:hover, .nav-search:focus-visible {
   border-color: var(--accent);
   color: var(--text);
@@ -2744,8 +2751,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   font-family: var(--sans);
   font-size: 0.84rem;
   cursor: pointer;
-  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease, transform 180ms ease;
 }
+.brief-tool:active { transform: scale(0.98); }
 .brief-tool:hover, .brief-tool:focus-visible {
   border-color: var(--accent);
   color: var(--text);
@@ -2938,6 +2946,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   border-color: var(--accent);
   background: rgba(232, 158, 60, 0.04);
 }
+.search-form input[type="search"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .search-form input[type="search"]::placeholder { color: var(--text-dim); }
 .search-clear {
   position: absolute;
@@ -2984,7 +2996,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   border-color: var(--accent);
   transform: translateY(-1px);
 }
-.search-result:active { transform: translateY(0); }
+.search-result:active { transform: scale(0.98); }
 .search-result-link {
   display: block;
   padding: 1.25rem 1.4rem;
@@ -3108,8 +3120,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   font-size: 0.92rem;
   color: var(--text-mute);
   cursor: pointer;
-  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 180ms ease;
 }
+.search-suggest-list button:active { transform: scale(0.98); }
 .search-suggest-list button:hover {
   border-color: var(--accent);
   background: rgba(232,158,60,0.06);
@@ -3427,6 +3440,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 .quiz-option:hover, .quiz-option:focus-visible {
   border-color: var(--accent); background: var(--accent-soft); transform: translateX(2px);
 }
+.quiz-option:active { transform: scale(0.98); }
 .quiz-option:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -3511,6 +3525,20 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
+  .btn:active,
+  .btn-primary:active,
+  .btn-ghost:active,
+  .nav-links a.nav-cta:active,
+  .nav-toggle:active,
+  .nav-search:active,
+  .brief-tool:active,
+  .quiz-option:active,
+  .check-pill:active,
+  .search-result:active,
+  .search-suggest-list button:active,
+  .book-card:active {
+    transform: none;
+  }
 }
 
 /* 404 keeps the centered message and uses the same header and footer as the rest of the site. */
@@ -3526,6 +3554,31 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 /* Anchor targets land below sticky header */
 :target, section[id] { scroll-margin-top: 5.5rem; }
+
+/* Tabular figures keep estimates, years, and step numbers from shifting. */
+.num,
+.card-path-num,
+.step-num,
+.playbook-num,
+.playbook-toc ol li a::before,
+.playbook-stack > li::before,
+.form-section-num,
+.apply-timeline-num,
+.math-section-num,
+.math-range-value,
+.math-range-scale,
+.math-result-hero,
+.math-result-likely strong,
+.math-annual-value,
+.math-meter-scale,
+.math-explainer-num,
+.quiz-step,
+.journal-card-meta,
+.article-meta,
+.playbook-meta-item,
+#y {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Utilities */
 .flex { display: flex; gap: 1rem; flex-wrap: wrap; }
