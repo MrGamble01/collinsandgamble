@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://www.collinsgamble.com/apply" />
 
   <meta property="og:site_name" content="Collins &amp; Gamble" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Apply to the Roster — Collins &amp; Gamble" />
   <meta property="og:description" content="By application. Approved Amazon Influencers, real audiences, working storefronts. Apply to the roster." />
@@ -29,6 +30,8 @@
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/styles.css" />
 
   <script type="application/ld+json">
@@ -38,6 +41,26 @@
     "name": "Apply to the Collins & Gamble Roster",
     "url": "https://www.collinsgamble.com/apply",
     "isPartOf": { "@type": "WebSite", "name": "Collins & Gamble", "url": "https://www.collinsgamble.com/" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.collinsgamble.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Apply",
+        "item": "https://www.collinsgamble.com/apply"
+      }
+    ]
   }
   </script>
 </head>
@@ -167,11 +190,11 @@
             <div class="row-2">
               <div class="field">
                 <label for="name">Name <span class="required">*</span></label>
-                <input id="name" name="name" type="text" autocomplete="name" required />
+                <input id="name" name="name" type="text" autocomplete="name" required aria-required="true" />
               </div>
               <div class="field">
                 <label for="email">Email <span class="required">*</span></label>
-                <input id="email" name="email" type="email" autocomplete="email" required />
+                <input id="email" name="email" type="email" autocomplete="email" required aria-required="true" />
               </div>
             </div>
             <div class="row-2">
@@ -191,7 +214,7 @@
             <h3 class="form-section-title">Your Amazon storefront</h3>
             <div class="field">
               <label for="storefront">Storefront URL <span class="required">*</span></label>
-              <input id="storefront" name="storefront" type="url" placeholder="https://www.amazon.com/shop/your-handle" required />
+              <input id="storefront" name="storefront" type="url" autocomplete="url" placeholder="https://www.amazon.com/shop/your-handle" required aria-required="true" />
             </div>
             <div class="row-2">
               <div class="field">
@@ -283,7 +306,7 @@
             <span class="form-note">By submitting, your details go to <a href="mailto:apply@collinsgamble.com">apply@collinsgamble.com</a>. We never share them.</span>
           </div>
 
-          <p data-status hidden role="status" class="form-status"></p>
+          <p id="form-status" data-status hidden role="status" aria-live="polite" class="form-status"></p>
         </form>
       </div>
     </section>

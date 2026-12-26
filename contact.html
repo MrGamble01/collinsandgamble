@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://www.collinsgamble.com/contact" />
 
   <meta property="og:site_name" content="Collins &amp; Gamble" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Contact — Collins &amp; Gamble" />
   <meta property="og:description" content="Get in touch. One form, two paths — creators and brands." />
@@ -29,6 +30,8 @@
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/styles.css" />
 
   <script type="application/ld+json">
@@ -37,6 +40,26 @@
     "@type": "ContactPage",
     "url": "https://www.collinsgamble.com/contact",
     "name": "Contact Collins & Gamble"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.collinsgamble.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Contact",
+        "item": "https://www.collinsgamble.com/contact"
+      }
+    ]
   }
   </script>
 </head>
@@ -132,12 +155,12 @@
           </div>
           <div class="row-2">
             <div class="field">
-              <label for="name">Name</label>
-              <input id="name" name="name" type="text" autocomplete="name" required />
+              <label for="name">Name <span class="required">*</span></label>
+              <input id="name" name="name" type="text" autocomplete="name" required aria-required="true" />
             </div>
             <div class="field">
-              <label for="side">I'm a…</label>
-              <select id="side" name="side" required>
+              <label for="side">I'm a… <span class="required">*</span></label>
+              <select id="side" name="side" required aria-required="true">
                 <option value="creator">Creator (Amazon Influencer)</option>
                 <option value="brand">Brand</option>
                 <option value="other">Other / not sure</option>
@@ -147,12 +170,12 @@
 
           <div class="row-2">
             <div class="field">
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" required />
+              <label for="email">Email <span class="required">*</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" required aria-required="true" />
             </div>
             <div class="field">
               <label for="link">Link</label>
-              <input id="link" name="link" type="url" placeholder="Amazon storefront, product page, or company site" />
+              <input id="link" name="link" type="url" autocomplete="url" placeholder="Amazon storefront, product page, or company site" />
             </div>
           </div>
 
@@ -179,7 +202,7 @@
             <span style="font-size: 0.85rem; color: var(--mute);">We never share your details.</span>
           </div>
 
-          <p data-status hidden role="status" class="form-status"></p>
+          <p id="form-status" data-status hidden role="status" aria-live="polite" class="form-status"></p>
         </form>
       </div>
     </section>

@@ -294,6 +294,25 @@ test("forms declare an allowed inbox and keep browser checks in script", () => {
       const id = field.getAttribute("id");
       assert.ok(id, `${name} required field needs an id`);
       assert.ok(form.querySelector(`label[for="${id}"]`), `${name} #${id} label`);
+      assert.equal(field.getAttribute("aria-required"), "true", `${name} #${id} aria-required`);
     }
+    const status = form.querySelector("[data-status]");
+    assert.equal(status?.getAttribute("role"), "status", `${name} status role`);
+    assert.equal(status?.getAttribute("aria-live"), "polite", `${name} status live`);
+    assert.equal(status?.getAttribute("id"), "form-status", `${name} status id`);
+  }
+});
+
+test("journal essays link from the article to a conversion page", () => {
+  const conversion = ["/apply", "/brands", "/brief", "/contact", "/check"];
+  for (const file of files) {
+    const where = rel(file);
+    if (!where.startsWith("journal/") || where.endsWith("index.html")) continue;
+    const main = doc(file).querySelector("main");
+    const hrefs = [...main.querySelectorAll("a[href]")].map((a) => a.getAttribute("href").split("#")[0]);
+    assert.ok(
+      conversion.some((route) => hrefs.includes(route)),
+      `${where} needs an in-article link to apply, brands, brief, contact, or check`,
+    );
   }
 });

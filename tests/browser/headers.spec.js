@@ -25,5 +25,13 @@ test("pages run their scripts under the content security policy", async ({ page 
   expect(feed?.status()).toBe(200);
   expect(feed?.headers()["content-type"] || "").toContain("application/rss+xml");
 
+  const sitemap = await page.goto("/sitemap.xml");
+  expect(sitemap?.status()).toBe(200);
+  expect(sitemap?.headers()["content-type"] || "").toMatch(/xml/);
+
+  const robots = await page.goto("/robots.txt");
+  expect(robots?.status()).toBe(200);
+  expect(await robots?.text()).toContain("Sitemap: https://www.collinsgamble.com/sitemap.xml");
+
   expect(blocked).toEqual([]);
 });

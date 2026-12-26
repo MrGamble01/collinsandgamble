@@ -60,6 +60,8 @@ test("every page has its own title, description, and share cards on the site dom
     assert.equal(meta(page, "name", "twitter:title"), meta(page, "property", "og:title"), where);
     assert.equal(meta(page, "name", "twitter:description"), meta(page, "property", "og:description"), where);
     assert.equal(meta(page, "name", "twitter:image"), IMAGE, where);
+    assert.equal(meta(page, "property", "og:locale"), "en_US", where);
+    assert.equal(meta(page, "property", "og:site_name"), "Collins & Gamble", where);
     assert.equal(fs.readFileSync(file, "utf8").includes("https://collinsgamble.com"), false, where);
   }
 });
@@ -255,6 +257,89 @@ function assertCompanyLink(link, href, where) {
   assert.equal(link.getAttribute("rel"), "noopener noreferrer", `${where} ${href}`);
   assert.equal(link.getAttribute("aria-label"), PROFILE_LABELS[href], `${where} ${href}`);
 }
+
+function xmlText(xml, tag) {
+  return [...xml.matchAll(new RegExp(`<${tag}(?:\\s[^>]*)?>([^<]*)</${tag}>`, "g"))].map((match) => match[1]);
+}
+
+test("JSON-LD is valid, uses breadcrumbs on inner pages, and never fabricates ratings", () => {
+  const banned = ["Review", "AggregateRating", "Rating", "OfferReview"];
+  for (const file of htmlFiles()) {
+    const where = path.relative(root, file);
+    const page = parse(fs.readFileSync(file, "utf8"));
+    const blocks = [...page.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.text));
+    assert.ok(blocks.length >= 1, `${where} JSON-LD`);
+    const types = new Set();
+    for (const block of blocks) {
+      assert.equal(block["@context"], "https://schema.org", where);
+      walkJson(block, (node) => {
+        for (const type of [].concat(node["@type"] ?? [])) types.add(type);
+        for (const key of ["review", "reviews", "aggregateRating", "ratingValue", "reviewCount", "streetAddress", "telephone"]) {
+          assert.equal(node[key], undefined, `${where} fabricated ${key}`);
+        }
+      });
+    }
+    for (const type of banned) assert.equal(types.has(type), false, `${where} ${type}`);
+    if (where === "index.html" || where === "404.html") {
+      assert.equal(types.has("BreadcrumbList"), false, `${where} breadcrumbs`);
+      continue;
+    }
+    const crumbs = blocks.find((block) => block["@type"] === "BreadcrumbList");
+    assert.ok(crumbs, `${where} BreadcrumbList`);
+    const items = crumbs.itemListElement;
+    assert.ok(Array.isArray(items) && items.length >= 2, `${where} crumb length`);
+    assert.equal(items[0].item, `${ORIGIN}/`, where);
+    const canonical = page.querySelector('link[rel="canonical"]')?.getAttribute("href");
+    assert.equal(items.at(-1).item, canonical, `${where} last crumb`);
+    items.forEach((item, index) => {
+      assert.equal(item["@type"], "ListItem", where);
+      assert.equal(item.position, index + 1, where);
+      assert.ok(item.name, `${where} crumb name`);
+      assert.ok(String(item.item).startsWith(ORIGIN), `${where} crumb host`);
+    });
+  }
+});
+
+test("the journal feed lists every essay with matching dates and permalinks", () => {
+  const feed = fs.readFileSync(path.join(root, "journal/feed.xml"), "utf8");
+  assert.match(feed, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
+  assert.match(feed, /<rss version="2.0"/);
+  assert.match(feed, /<atom:link href="https:\/\/www\.collinsgamble\.com\/journal\/feed\.xml" rel="self" type="application\/rss\+xml" \/>/);
+  assert.equal(feed.includes("https://collinsgamble.com"), false);
+  const links = xmlText(feed, "link").filter((link) => link.includes("/journal/"));
+  const guids = xmlText(feed, "guid");
+  const essays = htmlFiles().filter((file) => {
+    const where = path.relative(root, file).split(path.sep).join("/");
+    return where.startsWith("journal/") && !where.endsWith("index.html");
+  });
+  assert.equal(links.length, essays.length);
+  assert.deepEqual(guids, links);
+  for (const file of essays) {
+    const where = path.relative(root, file).split(path.sep).join("/");
+    const page = parse(fs.readFileSync(file, "utf8"));
+    const posting = [...page.querySelectorAll('script[type="application/ld+json"]')]
+      .map((node) => JSON.parse(node.text))
+      .find((block) => block["@type"] === "BlogPosting");
+    const url = `${ORIGIN}/${where.slice(0, -".html".length)}`;
+    assert.ok(links.includes(url), `feed missing ${url}`);
+    assert.equal(page.querySelector('meta[property="article:published_time"]')?.getAttribute("content"), posting.datePublished, where);
+    assert.equal(page.querySelector('meta[property="article:modified_time"]')?.getAttribute("content"), posting.dateModified, where);
+    const published = new Date(`${posting.datePublished}T12:00:00Z`).toUTCString().replace("GMT", "+0000");
+    assert.ok(feed.includes(`<link>${url}</link>`), url);
+    assert.ok(feed.includes(`<pubDate>${published}</pubDate>`), `${url} pubDate ${published}`);
+  }
+});
+
+test("the sitemap is well-formed www XML and robots stays aligned", () => {
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  assert.match(sitemap, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(sitemap, /<\/urlset>\s*$/);
+  assert.equal((sitemap.match(/<url>/g) || []).length, (sitemap.match(/<\/url>/g) || []).length);
+  assert.equal(sitemap.includes("& "), false);
+  const robots = fs.readFileSync(path.join(root, "robots.txt"), "utf8");
+  assert.match(robots, /^User-agent: \*\nAllow: \/\nDisallow: \/404\.html\n\nSitemap: https:\/\/www\.collinsgamble\.com\/sitemap\.xml\n?$/);
+});
 
 test("the retired domain is absent and company profiles are linked", () => {
   const retired = retiredDomain();

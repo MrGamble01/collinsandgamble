@@ -48,8 +48,23 @@ test("content images are lazy except the hero", () => {
         assert.match(img, /loading="lazy"/, `${file} ${img}`);
       }
       assert.match(img, /decoding="async"/);
+      assert.match(img, /\bwidth="/, `${file} ${img}`);
+      assert.match(img, /\bheight="/, `${file} ${img}`);
     }
   }
+});
+
+test("pages preload the latin fonts used above the fold", () => {
+  for (const file of htmlFiles()) {
+    const html = fs.readFileSync(file, "utf8");
+    assert.match(html, /rel="preload" href="\/assets\/fonts\/fraunces-latin\.woff2" as="font" type="font\/woff2" crossorigin/);
+    assert.match(html, /rel="preload" href="\/assets\/fonts\/inter-latin\.woff2" as="font" type="font\/woff2" crossorigin/);
+    const preload = html.indexOf('rel="preload" href="/assets/fonts/fraunces-latin.woff2"');
+    const css = html.indexOf('href="/assets/css/styles.css"');
+    assert.ok(preload !== -1 && css !== -1 && preload < css, file);
+  }
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(home, /rel="preload" href="\/assets\/img\/hero-pdp\.svg" as="image"/);
 });
 
 test("the search index is not preloaded on every page", () => {

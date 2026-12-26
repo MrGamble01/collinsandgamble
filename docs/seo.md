@@ -8,7 +8,7 @@ Nothing in this setup names a client, a creator, or a person. The agency is an o
 
 Every HTML page has one `<title>` and one `<meta name="description">`. Titles are 10–60 characters. Descriptions are 70–160 characters. Both are unique across the site.
 
-Open Graph and Twitter Card tags repeat the share title, description, and image. The share image is always `https://www.collinsgamble.com/assets/img/og.jpg` (1200×630). `twitter:card` is `summary_large_image`. On every page except the 404, `og:url` equals the canonical URL.
+Open Graph and Twitter Card tags repeat the share title, description, and image. The share image is always `https://www.collinsgamble.com/assets/img/og.jpg` (1200×630). `twitter:card` is `summary_large_image`. `og:locale` is `en_US`. On every page except the 404, `og:url` equals the canonical URL.
 
 ## Canonical URLs
 
@@ -46,12 +46,12 @@ JSON-LD uses `https://schema.org`. The homepage publishes:
 - `ProfessionalService` — the same agency, with no founder and no employees
 - `WebSite` — a search action whose target is `https://www.collinsgamble.com/search?q={search_term_string}`
 
-Essays and the playbook name the author as that organization, never a `Person`. Tool pages (`/brief`, `/math`, `/check`) are `WebApplication` nodes provided by the `ProfessionalService`. Any on-site URL inside JSON-LD starts with `https://www.collinsgamble.com`.
+Essays and the playbook name the author as that organization, never a `Person`. Tool pages (`/brief`, `/math`, `/check`) are `WebApplication` nodes provided by the `ProfessionalService`. Inner pages publish a `BreadcrumbList` whose last item is the canonical URL. Search, thanks, and the 404 publish a `WebPage` node. Any on-site URL inside JSON-LD starts with `https://www.collinsgamble.com`. Structured data never includes reviews, ratings, street addresses, phone numbers, or client counts.
 
 Profile links on the organization stay on company pages. Do not add a personal profile.
 
 ## What the tests cover
 
-`npm test` runs `tests/seo.test.js` and the sitemap section of `tests/html.test.js`. Together they check titles, descriptions, share cards, canonical shape, `robots.txt`, sitemap membership, journal `lastmod`, heading order, generic image alt text, and that structured data does not describe a person.
+`npm test` runs `tests/seo.test.js` and the sitemap section of `tests/html.test.js`. Together they check titles, descriptions, share cards, canonical shape, `robots.txt`, sitemap membership, journal `lastmod`, heading order, generic image alt text, breadcrumb JSON-LD, feed completeness, and that structured data does not describe a person or invent ratings.
 
 `tests/privacy.test.js` fails the build if a denylisted marker or a creator image path appears in a tracked file, including this document.

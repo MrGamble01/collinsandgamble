@@ -9,6 +9,7 @@
   <meta name="robots" content="noindex" />
 
   <meta property="og:site_name" content="Collins &amp; Gamble" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:type" content="website" />
   <meta property="og:description" content="Search pages, Playbook chapters, Journal essays, and quick actions across the Collins &amp; Gamble site." />
   <meta property="og:title" content="Search — Collins &amp; Gamble" />
@@ -30,7 +31,42 @@
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Search",
+    "url": "https://www.collinsgamble.com/search",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Collins & Gamble",
+      "url": "https://www.collinsgamble.com/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.collinsgamble.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Search",
+        "item": "https://www.collinsgamble.com/search"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

@@ -25,7 +25,7 @@ Vercel serves the repository with clean URLs and no trailing slash. `/playbook` 
 | `/check` | `check.html` | `check.js` |
 | `/math` | `math.html` | `estimator.js` |
 | `/journal` | `journal/index.html` | — |
-| `/journal/…` | four essays | — |
+| `/journal/…` | nine essays | — |
 | `/search` | `search.html` | `search-page.js` |
 | `/privacy` | `privacy.html` | — |
 | `/thanks` | `thanks.html` | — |
@@ -55,10 +55,10 @@ Structured data names the agency only:
 
 - Home: `Organization`, `ProfessionalService`, and `WebSite` (with a search action).
 - Services: `Service` plus `BreadcrumbList`. The service list matches the capability headings.
-- Journal: `Blog` and `BlogPosting`. The author is the organization.
-- Playbook: `Article`, same author rule.
+- Journal: `Blog` and `BlogPosting`. The author is the organization. Essays also publish `BreadcrumbList`.
+- Playbook: `Article`, same author rule, plus `BreadcrumbList`.
 - Brief, math, and the fit check: `WebApplication`, provided by the `ProfessionalService`.
-- About, contact, apply, and privacy: page types whose publisher is the organization.
+- About, contact, apply, brands, privacy, search, and thanks: page types plus `BreadcrumbList` where the page is indexable or named in the trail.
 
 `/search`, `/thanks`, and `404.html` are `noindex`. `robots.txt` allows the site, disallows `404.html`, and points at `sitemap.xml`. The sitemap lists indexable pages, the journal feed, and `lastmod` on the journal URLs from each essay's `datePublished`.
 
