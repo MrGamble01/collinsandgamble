@@ -164,7 +164,7 @@
             <p class="cg-palette-empty-title">No matches.</p>
             <p class="cg-palette-empty-sub">Try a topic — "storefront", "script", "approval" — or press ? for shortcuts.</p>
           </div>
-          <div class="cg-palette-shortcuts" data-shortcuts hidden>
+          <div class="cg-palette-shortcuts" data-shortcuts hidden tabindex="0" role="region" aria-label="Keyboard shortcuts">
             <h3>Keyboard shortcuts</h3>
             <dl>
               <div><dt><kbd>${META_LABEL}</kbd><kbd>K</kbd></dt><dd>Open or close the palette from anywhere</dd></div>
@@ -754,9 +754,16 @@
         close();
         return;
       }
+      // `?` toggles shortcuts from the field or from the shortcuts panel.
+      if (state.open && e.key === "?" && !state.query && e.target !== dom?.input) {
+        e.preventDefault();
+        toggleShortcuts();
+        if (!state.showShortcuts && dom) dom.input.focus();
+        return;
+      }
       // The dialog is aria-modal. Keep Tab inside it.
       if (state.open && e.key === "Tab" && dom) {
-        const focusable = [...dom.root.querySelectorAll("button, input, a[href]")].filter(
+        const focusable = [...dom.root.querySelectorAll("button, input, a[href], [tabindex='0']")].filter(
           (el) => !el.closest("[hidden]") && el.getClientRects().length
         );
         if (focusable.length) {

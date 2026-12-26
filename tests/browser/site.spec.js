@@ -120,6 +120,34 @@ test("the phone nav opens and its links go somewhere", async ({ page }) => {
   await expect(page.locator("h1")).toBeVisible();
 });
 
+test("Escape closes the phone menu and returns focus to the button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.locator(".nav-toggle");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  await expect(page.locator("#primary-nav")).toHaveAttribute("inert", "");
+});
+
+test("without JavaScript the phone nav links stay available", async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator(".nav-toggle")).toBeHidden();
+  const playbook = page.locator("#primary-nav a[href='/playbook']");
+  await expect(playbook).toBeVisible();
+  await playbook.click();
+  await expect(page).toHaveURL(/\/playbook$/);
+  await expect(page.locator("h1")).toBeVisible();
+  await context.close();
+});
+
 test("old home search URLs land on the search page", async ({ page }) => {
   await page.goto("/?q=storefront");
   await expect(page).toHaveURL(/\/search\?q=storefront$/);
@@ -134,6 +162,32 @@ test("search from the address bar returns a real page", async ({ page }) => {
   expect(href).toMatch(/^\/journal\/storefront-is-the-store/);
   await link.click();
   await expect(page.locator("h1")).toContainText(/storefront/i);
+});
+
+test("search clear and Escape reset the query from the keyboard", async ({ page }) => {
+  await page.goto("/search?q=storefront");
+  await expect(page.locator(".search-result-link").first()).toBeVisible();
+  await page.locator("[data-search-input]").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Clear search" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-search-input]")).toHaveValue("");
+  await expect(page).toHaveURL(/\/search$/);
+
+  await page.locator("[data-search-input]").fill("approval");
+  await expect(page.locator(".search-result-link").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-search-input]")).toHaveValue("");
+  await expect(page.locator("[data-search-suggestions]")).toBeVisible();
+  await expect(page.locator("[data-search] button")).toHaveCount(1);
+});
+
+test("a search suggestion fills the field and lists matches", async ({ page }) => {
+  await page.goto("/search");
+  await page.getByRole("button", { name: "Storefront" }).click();
+  await expect(page.locator("[data-search-input]")).toHaveValue("storefront");
+  await expect(page.locator(".search-result-link").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/search\?q=storefront$/);
 });
 
 test("contact form blocks a blank name, prefixes a bare URL, and sends once", async ({ page }) => {
@@ -226,4 +280,40 @@ test("the fit check reaches an honest result", async ({ page }) => {
   }
   await expect(page.locator("[data-result-title]")).toHaveText("You're who we built this for.");
   await expect(page.locator("[data-result-primary]")).toHaveAttribute("href", "/apply");
+});
+
+test("the fit check can be answered and reversed from the keyboard", async ({ page }) => {
+  await page.goto("/check");
+  await page.locator(".quiz-option").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-step]")).toHaveText("Question 2 of 5");
+  await page.locator("[data-back]").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-step]")).toHaveText("Question 1 of 5");
+  await expect(page.locator(".quiz-option.selected")).toBeVisible();
+});
+
+test("the brief builder updates the live document and survives a reload", async ({ page }) => {
+  await page.goto("/brief");
+  await page.locator("#b-product").fill("Brass opener");
+  await expect(page.locator("[data-doc-title]")).toHaveText("Brass opener");
+  await page.reload();
+  await expect(page.locator("#b-product")).toHaveValue("Brass opener");
+  await expect(page.locator("[data-doc-title]")).toHaveText("Brass opener");
+});
+
+test("the earnings slider updates from the keyboard", async ({ page }) => {
+  await page.goto("/math");
+  await page.locator("#m-cadence").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#m-cadence")).toHaveValue("4");
+  await expect(page.locator('[data-out="cadence"]')).toHaveText("4");
+});
+
+test("FAQ answers open from the keyboard", async ({ page }) => {
+  await page.goto("/services");
+  const summary = page.locator("summary").first();
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("details").first()).toHaveJSProperty("open", true);
 });

@@ -29,6 +29,7 @@
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="alternate" type="application/rss+xml" title="Collins &amp; Gamble Journal" href="/journal/feed.xml" />
 
@@ -65,7 +66,7 @@
   <header class="site-header">
     <nav class="container nav" aria-label="Primary">
       <a class="brand" href="/" aria-label="Collins&amp;Gamble home">Collins<span class="amp">&amp;</span>Gamble</a>
-      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="primary-nav">
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="primary-nav">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
       </button>
       <ul class="nav-links" id="primary-nav">
@@ -227,7 +228,7 @@
             <li><a href="/about">About</a></li>
             <li><a href="/services">How it works</a></li>
             <li><a href="/playbook">Playbook</a></li>
-            <li><a href="/journal">Journal</a></li>
+            <li><a href="/journal" aria-current="true">Journal</a></li>
             <li><a href="/contact">Contact</a></li>
           </ul>
         </nav>

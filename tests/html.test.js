@@ -207,11 +207,16 @@ test("search index points at real pages", () => {
 test("the menu button names itself and hides its icon", () => {
   for (const file of files) {
     const page = doc(file);
+    const html = read(file);
     const where = rel(file);
     const toggle = page.querySelector("button.nav-toggle");
+    assert.equal(toggle?.getAttribute("type"), "button", where);
     assert.equal(toggle?.getAttribute("aria-label"), "Menu", where);
     assert.equal(toggle?.getAttribute("aria-controls"), "primary-nav", where);
     assert.equal(toggle?.querySelector("svg")?.getAttribute("aria-hidden"), "true", where);
+    const boot = html.indexOf('document.documentElement.classList.add("js")');
+    const css = html.indexOf('href="/assets/css/styles.css"');
+    assert.ok(boot !== -1 && css !== -1 && boot < css, `${where} marks js before the stylesheet`);
   }
 });
 
@@ -230,6 +235,27 @@ test("pages expose named navigation landmarks", () => {
     for (const nav of footerNavs) {
       const id = nav.getAttribute("aria-labelledby");
       assert.equal(nav.querySelector("h2")?.getAttribute("id"), id, `${where} ${id}`);
+    }
+
+    const route = routeOf(file);
+    const primaryCurrent = [...page.querySelectorAll("#primary-nav a[aria-current='page']")].map((a) => a.getAttribute("href"));
+    if (["/", "/services", "/playbook", "/about", "/contact"].includes(route)) {
+      assert.deepEqual(primaryCurrent, [route], `${where} primary current`);
+    } else {
+      assert.deepEqual(primaryCurrent, [], `${where} primary current`);
+    }
+
+    const footer = page.querySelector("footer.site-footer");
+    const footerCurrent = [...footer.querySelectorAll("a[aria-current]")].map((a) => [
+      a.getAttribute("href"),
+      a.getAttribute("aria-current"),
+    ]);
+    if (route.startsWith("/journal/")) {
+      assert.deepEqual(footerCurrent, [["/journal", "true"]], `${where} footer current`);
+    } else if (footer.querySelector(`a[href="${route}"]`)) {
+      assert.deepEqual(footerCurrent, [[route, "page"]], `${where} footer current`);
+    } else {
+      assert.deepEqual(footerCurrent, [], `${where} footer current`);
     }
   }
   const playbook = doc(path.join(root, "playbook.html"));
