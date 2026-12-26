@@ -95,6 +95,9 @@
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])
     );
   }
+  function escapeAttr(s) {
+    return escapeHTML(s).replace(/'/g, "&#39;");
+  }
   function escapeReg(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
@@ -143,11 +146,11 @@
         const kind = KIND_LABEL[item.kind] || "Page";
         return `
           <li class="search-result">
-            <a class="search-result-link" href="${item.url}">
+            <a class="search-result-link" href="${escapeAttr(item.url)}">
               <span class="search-result-kind">${kind}</span>
               <h2 class="search-result-title">${parent}${titleHTML}</h2>
               <p class="search-result-lead">${leadHTML}</p>
-              <span class="search-result-url">${item.url}</span>
+              <span class="search-result-url">${escapeHTML(item.url)}</span>
             </a>
           </li>
         `;

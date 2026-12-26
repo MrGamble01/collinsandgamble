@@ -21,5 +21,9 @@ test("pages run their scripts under the content security policy", async ({ page 
   expect(missing?.headers()["content-security-policy"] || "").toContain("default-src 'self'");
   await expect(page.locator("h1")).toHaveText("Not here.");
 
+  const feed = await page.goto("/journal/feed.xml");
+  expect(feed?.status()).toBe(200);
+  expect(feed?.headers()["content-type"] || "").toContain("application/rss+xml");
+
   expect(blocked).toEqual([]);
 });

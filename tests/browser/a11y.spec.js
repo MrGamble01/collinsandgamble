@@ -1,26 +1,35 @@
+import fs from "node:fs";
+import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = [
-  "/",
-  "/services",
-  "/about",
-  "/contact",
-  "/playbook",
-  "/apply",
-  "/brands",
-  "/brief",
-  "/check",
-  "/math",
-  "/journal",
-  "/journal/how-to-get-approved",
-  "/search",
-  "/privacy",
-  "/thanks",
-  "/404.html",
-];
+function sitePages() {
+  const root = path.resolve(import.meta.dirname, "../..");
+  const found = [];
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      if (name === "node_modules" || name === "tests" || name === ".git") continue;
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!name.endsWith(".html")) continue;
+      const rel = path.relative(root, full).split(path.sep).join("/");
+      if (rel === "index.html") found.push("/");
+      else if (rel === "404.html") found.push("/404.html");
+      else found.push("/" + rel.replace(/\/index\.html$/, "").replace(/\.html$/, ""));
+    }
+  };
+  walk(root);
+  return found.sort();
+}
+
+const pages = sitePages();
 
 test("pages have no serious accessibility violations", async ({ page }) => {
+  test.setTimeout(180_000);
+  expect(pages.length).toBeGreaterThanOrEqual(18);
   const failures = [];
   for (const route of pages) {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -53,6 +62,28 @@ test("the search dialog is named, focused, and free of serious violations", asyn
   await expect(input).toBeFocused();
   await expect(input).toHaveAttribute("aria-expanded", "true");
   await expect(dialog.getByRole("listbox", { name: "Suggestions" })).toBeVisible();
+
+  await page.keyboard.press("?");
+  const shortcutsDialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const shortcuts = shortcutsDialog.getByRole("region", { name: "Keyboard shortcuts" });
+  await expect(shortcuts).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(shortcutsDialog.getByRole("button", { name: "Hide keyboard shortcuts" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(shortcutsDialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(shortcuts).toBeFocused();
+  const shortcutAxe = await new AxeBuilder({ page })
+    .include("#cg-palette-dialog")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const shortcutSerious = shortcutAxe.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
+  expect(shortcutSerious.map((item) => item.id)).toEqual([]);
+  await page.keyboard.press("?");
+  await expect(dialog).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(shortcuts).toBeHidden();
+
   await input.fill("storefront");
   await expect(dialog.getByRole("option").first()).toBeVisible();
   await page.keyboard.press("Tab");

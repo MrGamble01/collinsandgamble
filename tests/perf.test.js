@@ -63,4 +63,5 @@ test("the stylesheet keeps focus, press, figures, and reduced motion", () => {
   assert.match(css, /scale\(0\.98\)/);
   assert.match(css, /font-variant-numeric:\s*tabular-nums/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /::-webkit-search-cancel-button/);
 });

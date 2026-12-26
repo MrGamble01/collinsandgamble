@@ -62,7 +62,10 @@ const server = http.createServer((req, res) => {
     return;
   }
   const body = fs.readFileSync(file);
-  send(res, 200, types[path.extname(file)] || "application/octet-stream", body, req.method);
+  const type = file.endsWith(`${path.sep}journal${path.sep}feed.xml`)
+    ? "application/rss+xml; charset=utf-8"
+    : types[path.extname(file)] || "application/octet-stream";
+  send(res, 200, type, body, req.method);
 });
 
 server.listen(port, "127.0.0.1", () => {
