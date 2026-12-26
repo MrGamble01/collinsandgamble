@@ -28,6 +28,9 @@ const pages = sitePages();
 async function sameOriginFailures(page) {
   const failures = [];
   page.on("pageerror", (err) => failures.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") failures.push(msg.text());
+  });
   page.on("response", (res) => {
     const url = new URL(res.url());
     if (res.status() >= 400 && url.origin === "http://127.0.0.1:4173") {
@@ -37,13 +40,21 @@ async function sameOriginFailures(page) {
   return failures;
 }
 
-test("every page renders at desktop and phone width", async ({ page }) => {
-  test.setTimeout(90_000);
+const viewports = [
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 744, height: 1133 },
+  { width: 390, height: 844 },
+];
+
+test("every page renders cleanly at desktop, tablet, and phone sizes", async ({ page }) => {
+  test.setTimeout(180_000);
   expect(pages.length).toBeGreaterThanOrEqual(18);
+  const failures = await sameOriginFailures(page);
   for (const route of pages) {
-    for (const width of [1280, 390]) {
-      const failures = await sameOriginFailures(page);
-      await page.setViewportSize({ width, height: 800 });
+    for (const viewport of viewports) {
+      failures.length = 0;
+      await page.setViewportSize(viewport);
       const response = await page.goto(route);
       expect(response?.status(), route).toBeLessThan(400);
       await expect(page).toHaveTitle(/Collins/);
@@ -51,10 +62,22 @@ test("every page renders at desktop and phone width", async ({ page }) => {
       expect((await page.locator("h1").innerText()).trim().length).toBeGreaterThan(3);
       await expect(page.locator("main")).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(1);
-      expect(failures, `${route} at ${width}px`).toEqual([]);
+      expect(overflow, `${route} at ${viewport.width}px`).toBeLessThanOrEqual(1);
+      expect(failures, `${route} at ${viewport.width}px`).toEqual([]);
     }
   }
+});
+
+test("search landing keeps the heading below the sticky header", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/search");
+  await expect(page.locator("[data-search-input]")).toBeFocused();
+  const heading = await page.locator("h1").boundingBox();
+  const header = await page.locator(".site-header").boundingBox();
+  expect(heading).toBeTruthy();
+  expect(header).toBeTruthy();
+  expect(heading.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test("unknown URLs use the 404 page", async ({ page }) => {
