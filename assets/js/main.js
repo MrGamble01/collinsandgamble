@@ -94,6 +94,16 @@
       status.textContent = message;
       status.classList.toggle("is-error", state === "error");
     };
+    const clearFieldErrors = () => {
+      form.querySelectorAll("[aria-invalid]").forEach((field) => {
+        field.removeAttribute("aria-invalid");
+        if (status && field.getAttribute("aria-describedby") === status.id) {
+          field.removeAttribute("aria-describedby");
+        }
+      });
+    };
+    form.addEventListener("input", clearFieldErrors);
+    form.addEventListener("change", clearFieldErrors);
 
     // Optional path-coupling (only runs if both selects exist — i.e. the
     // contact form). Reshapes the "looking-for" options + placeholder
@@ -191,11 +201,17 @@
         // The browser tooltip is easy to miss. Repeat it in the form's
         // status line so the error is text on the page.
         const invalid = form.querySelector(":invalid");
+        if (invalid) {
+          invalid.setAttribute("aria-invalid", "true");
+          if (status && status.id) invalid.setAttribute("aria-describedby", status.id);
+          if (typeof invalid.focus === "function") invalid.focus();
+        }
         if (invalid && invalid.validationMessage) {
           showStatus(invalid.validationMessage, "error");
         }
         return;
       }
+      clearFieldErrors();
       // Enter and a second click can both submit before the first request
       // returns. The flag blocks that; the button state is the visible half.
       if (form.dataset.sending === "true") return;

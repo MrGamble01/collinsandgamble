@@ -125,6 +125,7 @@ test("the contact form names its fields and keeps a keyboard path", async ({ pag
   const message = await page.locator("#email").evaluate((input) => input.validationMessage);
   expect(message.length).toBeGreaterThan(0);
   await expect(page.locator("#email")).toBeFocused();
+  await expect(page.locator("#email")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("[data-status]")).toBeVisible();
   await expect(page.locator("[data-status]")).toHaveText(message);
 });
